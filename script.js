@@ -774,6 +774,57 @@
   }
 
   /* ==========================================================================
+     10. TRANSISI PERGANTIAN BAGIAN — cyber shutter saat klik menu
+     ========================================================================== */
+  function setupShutter() {
+    const sh = $("#shutter");
+    if (!sh) return;
+    const numEl = $("#shutterNum", sh);
+    const labelEl = $("#shutterLabel", sh);
+    let busy = false;
+
+    function jumpTo(target, hash) {
+      const navH = navEl ? navEl.offsetHeight : 0;
+      const y = Math.max(0, target.getBoundingClientRect().top + window.scrollY - navH - 10);
+      root.style.scrollBehavior = "auto";
+      window.scrollTo(0, y);
+      root.style.scrollBehavior = "";
+      if (window.location.hash !== hash) history.pushState(null, "", hash);
+    }
+
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const id = a.getAttribute("href").slice(1);
+      const target = id && document.getElementById(id);
+      if (!target) return;
+      e.preventDefault();
+      setMenu(false);
+      if (busy) return;
+      const hash = `#${id}`;
+      if (reduceMotion.matches) { jumpTo(target, hash); return; }
+
+      busy = true;
+      const label = sectionLabels[id];
+      if (numEl) numEl.textContent = label ? label.slice(0, 2) : "··";
+      if (labelEl) labelEl.textContent = label ? label.slice(5) : id.toUpperCase();
+      sh.classList.remove("out");
+      sh.classList.add("on");
+      requestAnimationFrame(() => requestAnimationFrame(() => sh.classList.add("in")));
+
+      window.setTimeout(() => {
+        jumpTo(target, hash);
+        sh.classList.remove("in");
+        sh.classList.add("out");
+        window.setTimeout(() => {
+          sh.classList.remove("on", "out");
+          busy = false;
+        }, 800);
+      }, 720);
+    });
+  }
+
+  /* ==========================================================================
      Inisialisasi
      ========================================================================== */
   setupMagnetic();
@@ -784,4 +835,5 @@
   setupAudio();
   setupDevice();
   setupDock();
+  setupShutter();
 })();
