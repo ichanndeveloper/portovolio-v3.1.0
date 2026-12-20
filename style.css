@@ -408,3 +408,31 @@ html:not(.js) .loader{display:none}
   .loader.is-open .curtain.top,.loader.is-open .curtain.bottom{transition-duration:.2s}
   .cert-viewport{scroll-behavior:auto}
 }
+
+/* Fix desktop: kolom prestasi & galeri tidak boleh melebar melewati container 520px */
+.app,.app>main,.section,.hero,.device-section,.achievement,.achievement>div,.carousel,.cert-track,.cert-controls,.about,.device-stage,.timeline{min-width:0;max-width:100%}
+.achievement{grid-template-columns:minmax(0,1fr)}
+.carousel,.cert-controls,.cert-track{width:100%}
+.cert-slide{width:100%;max-width:100%;flex:0 0 100%}
+
+/* Cyber shutter — transisi pergantian bagian saat klik menu */
+.shutter{position:fixed;inset:0;z-index:1500;visibility:hidden;pointer-events:none}
+.shutter.on{visibility:visible;pointer-events:auto}
+.shutter-bars{position:absolute;inset:0;display:flex;flex-direction:column}
+.shutter-bars b{flex:1;background:var(--ink);box-shadow:0 1px 0 #f5e64266;transform:scaleX(0);transform-origin:0 50%;transition:transform .42s var(--ease-io)}
+.shutter-bars b:nth-child(2){transition-delay:.04s}
+.shutter-bars b:nth-child(3){transition-delay:.08s}
+.shutter-bars b:nth-child(4){transition-delay:.12s}
+.shutter-bars b:nth-child(5){transition-delay:.16s}
+.shutter-bars b:nth-child(6){transition-delay:.2s}
+.shutter-bars b:nth-child(7){transition-delay:.24s}
+.shutter-bars b:nth-child(8){transition-delay:.28s}
+.shutter.in .shutter-bars b{transform:scaleX(1)}
+.shutter.out .shutter-bars b{transform-origin:100% 50%;transform:scaleX(0)}
+.shutter-line{position:absolute;left:0;right:0;top:0;height:3px;background:var(--yellow);box-shadow:0 0 14px 3px var(--yellow);opacity:0}
+.shutter.in .shutter-line{opacity:1;animation:sweep .7s var(--ease-io) forwards}
+@keyframes sweep{to{transform:translateY(100vh)}}
+.shutter-text{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;color:var(--paper);font:700 12px var(--mono);letter-spacing:.22em;opacity:0;transition:opacity .3s}
+.shutter.in .shutter-text{opacity:1}
+.shutter-num{font:900 clamp(64px,16vw,150px)/.9 var(--sans);letter-spacing:-.08em;color:var(--yellow);text-shadow:4px 0 var(--pink),-4px 0 var(--cyan)}
+@media (prefers-reduced-motion:reduce){.shutter{display:none}}
